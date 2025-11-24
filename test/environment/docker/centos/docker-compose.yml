@@ -1,0 +1,81 @@
+version: '3.7'
+
+services:
+  som-master:
+    build:
+      context: ./som-manager
+      args:
+        som_branch: "${SOM_BRANCH}"
+        som_api_branch: "${SOM_API_BRANCH}"
+    image: som-manager-centos:${SOM_BRANCH}
+    volumes:
+      - ./share:/share
+    entrypoint:
+      - /scripts/entrypoint.sh
+      - ${MASTER_NAME}
+      - master
+      - master
+  som-worker1:
+    build:
+      context: ./som-manager
+      args:
+        som_branch: "${SOM_BRANCH}"
+        som_api_branch: "${SOM_API_BRANCH}"
+    image: som-manager-centos:${SOM_BRANCH}
+    volumes:
+      - ./share:/share
+    depends_on:
+      - som-master
+    entrypoint:
+      - /scripts/entrypoint.sh
+      - ${MASTER_NAME}
+      - ${WORKER1_NAME}
+      - worker
+  som-worker2:
+    build:
+      context: ./som-manager
+      args:
+        som_branch: "${SOM_BRANCH}"
+        som_api_branch: "${SOM_API_BRANCH}"
+    image: som-manager-centos:${SOM_BRANCH}
+    depends_on:
+      - som-master
+    entrypoint:
+      - /scripts/entrypoint.sh
+      - ${MASTER_NAME}
+      - ${WORKER2_NAME}
+      - worker
+  som-agent1:
+    build:
+      context: ./som-agent
+    image: som-agent-centos:last-stable
+    entrypoint: 
+      - /scripts/entrypoint.sh 
+      - som-master
+      - som-master
+    depends_on:
+      - som-master
+  som-agent2:
+    build:
+      context: ./som-agent
+    image: som-agent-centos:last-stable
+    entrypoint: 
+      - /scripts/entrypoint.sh
+      - som-master
+      - som-worker1
+    depends_on:
+      - som-master
+      - som-worker1
+      - som-agent1
+  som-agent3:
+    build:
+      context: ./som-agent-outdated
+    image: som-agent-centos:3.5
+    entrypoint:
+      - /scripts/entrypoint.sh
+      - som-master
+      - som-worker2
+    depends_on:
+      - som-master
+      - som-agent1
+      - som-agent2

@@ -1,0 +1,7 @@
+[som_repo]
+gpgcheck=1
+gpgkey=https://packages.som.com/key/GPG-KEY-SOM
+enabled=1
+name=Som repository
+baseurl=https://packages.som.com/3.x/yum/
+protect=1
